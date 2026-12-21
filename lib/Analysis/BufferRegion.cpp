@@ -309,15 +309,10 @@ getMemDescSubsliceUnpaddedOffsets(ttg::MemDescType srcTy,
   }
   uint32_t storageElementOffset = 0;
   if (offsets.size() != layoutRank) {
-    uint32_t stride = ttg::getAllocationElems(
-        encoding, ttg::dropPipeliningDim(srcTy.getAllocShape(), encoding));
-    if (auto partitioned =
-            dyn_cast<ttg::PartitionedSharedEncodingAttr>(encoding))
-      stride /= partitioned.getNumPartitions();
     // The pipeline prefix advances every base pointer by addition. Only the
     // layout-ranked suffix composes by XOR; nested prefix offsets may carry.
     // Padded pipeline subslices are rejected by the verifier.
-    storageElementOffset = offsets.front() * stride;
+    storageElementOffset = offsets.front() * ttg::getMemDescBufferStride(srcTy);
   }
 
   uint32_t elementSizeBytes =

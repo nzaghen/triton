@@ -405,12 +405,7 @@ struct MemDescIndexOpConversion
     // getAllocationElems returns the correct number of fp4 elements that
     // we need to skip when we have fp4Padded=True. getShapePerCTA does not
     // account for this.
-    int64_t stride =
-        getAllocationElems(dstTy.getEncoding(), dstTy.getAllocShape());
-    if (auto partEnc =
-            dyn_cast<PartitionedSharedEncodingAttr>(dstTy.getEncoding())) {
-      stride /= partEnc.getNumPartitions();
-    }
+    int64_t stride = getMemDescBufferStride(dstTy);
     Value offset = b.mul(op.getIndex(), b.i32_val(stride));
     auto smemObj = getSharedMemoryObjectFromStruct(loc, adaptor.getSrc(),
                                                    llvmElemTy, rewriter);
@@ -467,10 +462,7 @@ struct MemDescSubsliceOpConversion
 
     if (layoutOffsets.size() != opOffsetVals.size() &&
         opOffsetVals.front() != 0) {
-      int64_t stride = getAllocationElems(
-          encoding, dropPipeliningDim(srcTy.getAllocShape(), encoding));
-      if (auto partEnc = dyn_cast<PartitionedSharedEncodingAttr>(encoding))
-        stride /= partEnc.getNumPartitions();
+      int64_t stride = getMemDescBufferStride(srcTy);
       Value offset = b.i32_val(opOffsetVals.front() * stride);
       for (Value &base : newBases)
         base = b.gep(base.getType(), llvmElemTy, base, offset);

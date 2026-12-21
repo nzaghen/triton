@@ -346,6 +346,9 @@ ArrayRef<T> dropPipeliningDim(ArrayRef<T> shape, Attribute layout) {
 int64_t getAllocationElems(Attribute layout, ArrayRef<int64_t> shape,
                            ArrayRef<int64_t> allocShape = {});
 
+// Stride of one buffer in each physical base, in elements before padding.
+int64_t getMemDescBufferStride(MemDescType type);
+
 unsigned getNumCTAs(Attribute layout);
 
 // Returns the MMAv2 warp distribution for a matrix tile. This does not apply

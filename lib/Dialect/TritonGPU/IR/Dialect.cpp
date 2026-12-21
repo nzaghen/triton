@@ -532,6 +532,15 @@ int64_t getAllocationElems(Attribute encoding, ArrayRef<int64_t> shape,
   return elems;
 }
 
+int64_t getMemDescBufferStride(MemDescType type) {
+  auto encoding = type.getEncoding();
+  auto shape = dropPipeliningDim(type.getAllocShape(), encoding);
+  int64_t stride = getAllocationElems(encoding, shape);
+  if (auto partitioned = dyn_cast<PartitionedSharedEncodingAttr>(encoding))
+    stride /= partitioned.getNumPartitions();
+  return stride;
+}
+
 SmallVector<unsigned> getMmaV2WarpsPerCTA(ArrayRef<int64_t> shape,
                                           int numWarps) {
   if (shape.size() == 3) {
